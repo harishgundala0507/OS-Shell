@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Scanner;
 
 public class Main {
+
     static class Job {
         int number;
         long pid;
@@ -31,14 +32,20 @@ public class Main {
             reapJobs();
 
             System.out.print("$ ");
-            if (!sc.hasNextLine()) break;
+            if (!sc.hasNextLine()) {
+                break;
+            }
+
             String input = sc.nextLine();
             String originalCommand = input.trim();
 
-            if (originalCommand.isEmpty()) continue;
+            if (originalCommand.isEmpty()) {
+                continue;
+            }
 
             boolean isBackground = false;
             String commandToParse = originalCommand;
+
             if (commandToParse.endsWith("&")) {
                 isBackground = true;
                 commandToParse = commandToParse.substring(0, commandToParse.length() - 1).trim();
@@ -101,6 +108,7 @@ public class Main {
                 }
 
                 List<ProcessBuilder> builders = new ArrayList<>();
+
                 for (String cmdPart : pipeCmds) {
                     String[] pipeParts = tokenize(cmdPart.trim());
                     ProcessBuilder pb = new ProcessBuilder(pipeParts);
@@ -111,20 +119,27 @@ public class Main {
                 try {
                     List<Process> processes = ProcessBuilder.startPipeline(builders);
                     Process lastProcess = processes.get(processes.size() - 1);
+
                     lastProcess.getInputStream().transferTo(System.out);
                     lastProcess.waitFor();
                 } catch (Exception e) {
                     System.out.println("Pipeline execution error: " + e.getMessage());
                 }
+
                 continue;
             }
 
             String[] parts = tokenize(commandToParse);
-            if (parts.length == 0) continue;
+            if (parts.length == 0) {
+                continue;
+            }
+
             String command = parts[0];
 
             if (isBuiltin(command)) {
-                if (command.equals("exit")) break;
+                if (command.equals("exit")) {
+                    break;
+                }
 
                 PrintStream redirectedOut = null;
                 PrintStream redirectedErr = null;
@@ -137,6 +152,7 @@ public class Main {
                         redirectedOut = new PrintStream(new java.io.FileOutputStream(outputFile, stdoutAppend));
                         out = redirectedOut;
                     }
+
                     if (stderrFile != null) {
                         File errorFile = resolveFile(stderrFile, currentDirectory);
                         redirectedErr = new PrintStream(new java.io.FileOutputStream(errorFile, stderrAppend));
@@ -145,51 +161,75 @@ public class Main {
 
                     if (command.equals("pwd")) {
                         out.println(currentDirectory.getAbsolutePath());
+
                     } else if (command.equals("cd")) {
-                        if (parts.length < 2) continue;
+                        if (parts.length < 2) {
+                            continue;
+                        }
+
                         String path = parts[1];
                         if (path.equals("~") || path.startsWith("~/")) {
                             String home = System.getenv("HOME");
+
                             if (home == null) {
                                 err.println("cd: " + path + ": No such file or directory");
                                 continue;
                             }
+
                             path = path.equals("~") ? home : home + path.substring(1);
                         }
+
                         File target = new File(path);
-                        if (!target.isAbsolute()) target = new File(currentDirectory, path);
+                        if (!target.isAbsolute()) {
+                            target = new File(currentDirectory, path);
+                        }
 
                         if (target.exists() && target.isDirectory()) {
                             currentDirectory = target.getCanonicalFile();
                         } else {
                             err.println("cd: " + parts[1] + ": No such file or directory");
                         }
+
                     } else if (command.equals("echo")) {
                         for (int i = 1; i < parts.length; i++) {
-                            if (i > 1) out.print(" ");
+                            if (i > 1) {
+                                out.print(" ");
+                            }
                             out.print(parts[i]);
                         }
                         out.println();
+
                     } else if (command.equals("type")) {
                         if (parts.length < 2) {
                             out.println("type: missing operand");
                             continue;
                         }
+
                         String arg = parts[1];
                         if (isBuiltin(arg)) {
                             out.println(arg + " is a shell builtin");
                         } else {
                             File file = findInPath(arg);
-                            if (file != null) out.println(arg + " is " + file.getAbsolutePath());
-                            else out.println(arg + ": not found");
+                            if (file != null) {
+                                out.println(arg + " is " + file.getAbsolutePath());
+                            } else {
+                                out.println(arg + ": not found");
+                            }
                         }
+
                     } else if (command.equals("jobs")) {
                         displayJobsList();
                     }
+
                 } finally {
-                    if (redirectedOut != null) redirectedOut.close();
-                    if (redirectedErr != null) redirectedErr.close();
+                    if (redirectedOut != null) {
+                        redirectedOut.close();
+                    }
+                    if (redirectedErr != null) {
+                        redirectedErr.close();
+                    }
                 }
+
                 continue;
             }
 
@@ -200,14 +240,16 @@ public class Main {
 
                 if (stdoutFile != null) {
                     File outF = resolveFile(stdoutFile, currentDirectory);
-                    pb.redirectOutput(stdoutAppend ? ProcessBuilder.Redirect.appendTo(outF) : ProcessBuilder.Redirect.to(outF));
+                    pb.redirectOutput(stdoutAppend ? ProcessBuilder.Redirect.appendTo(outF)
+                                                   : ProcessBuilder.Redirect.to(outF));
                 } else {
                     pb.redirectOutput(ProcessBuilder.Redirect.INHERIT);
                 }
 
                 if (stderrFile != null) {
                     File errF = resolveFile(stderrFile, currentDirectory);
-                    pb.redirectError(stderrAppend ? ProcessBuilder.Redirect.appendTo(errF) : ProcessBuilder.Redirect.to(errF));
+                    pb.redirectError(stderrAppend ? ProcessBuilder.Redirect.appendTo(errF)
+                                                   : ProcessBuilder.Redirect.to(errF));
                 } else {
                     pb.redirectError(ProcessBuilder.Redirect.INHERIT);
                 }
@@ -217,15 +259,18 @@ public class Main {
                 if (isBackground) {
                     int jobNum = getNextJobNumber();
                     long pid = process.pid();
+
                     System.out.println("[" + jobNum + "] " + pid);
                     jobsList.add(new Job(jobNum, pid, commandToParse, "Running", process));
                 } else {
                     process.waitFor();
-                } 
+                }
+
             } else {
                 System.out.println(command + ": command not found");
             }
         }
+
         sc.close();
     }
 
