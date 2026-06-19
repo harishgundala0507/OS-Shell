@@ -17,7 +17,7 @@ public class Main {
             this.pid = pid;
             this.command = command;
             this.status = status;
-            this.process = process;k
+            this.process = process;m
         }
     }
 
