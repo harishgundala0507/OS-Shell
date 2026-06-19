@@ -221,7 +221,7 @@ public class Main {
                     jobsList.add(new Job(jobNum, pid, commandToParse, "Running", process));
                 } else {
                     process.waitFor();
-                }
+                } /
             } else {
                 System.out.println(command + ": command not found");
             }
