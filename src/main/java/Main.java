@@ -15,7 +15,7 @@ public class Main {
         Job(int number, long pid, String command, String status, Process process) {
             this.number = number;
             this.pid = pid;
-            this.command = command;
+            this.command = command;l
             this.status = status;
             this.process = process;
         }
