@@ -21,7 +21,7 @@ public class Main {
         }
     }
 
-    static List<Job> jobsList = new ArrayList<>();j
+    static List<Job> jobsList = new ArrayList<>();o
 
     public static void main(String[] args) throws Exception {
         Scanner sc = new Scanner(System.in);
